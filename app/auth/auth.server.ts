@@ -1,5 +1,5 @@
 import { Authenticator } from 'remix-auth';
-import { FormStrategy } from 'remix-auth-form';
+import { FormStrategy } from 'remix-auth/form';
 import type { Strategy } from 'remix-auth/strategy';
 import type { UsersService } from '../users/UsersService.server';
 import { credentialsSchema } from './credentials-schema.server';
@@ -7,13 +7,12 @@ import type { SessionData } from './session-context';
 
 export const CREDENTIALS_STRATEGY = 'credentials';
 
-function getAuthStrategies(usersService: UsersService): Map<string, Strategy<SessionData, any>> {
-  const strategies = new Map<string, Strategy<SessionData, any>>();
+export type AuthStrategies = Record<string, Strategy<SessionData, any>>;
 
-  // Add strategy to login via credentials form
-  strategies.set(
-    CREDENTIALS_STRATEGY,
-    new FormStrategy(async ({ form }): Promise<SessionData> => {
+function getAuthStrategies(usersService: UsersService): AuthStrategies {
+  return {
+    // Add strategy to login via credentials form
+    [CREDENTIALS_STRATEGY]: new FormStrategy(async ({ form }): Promise<SessionData> => {
       const { username: providedUsername, password } = credentialsSchema.parse({
         username: form.get('username'),
         password: form.get('password'),
@@ -25,17 +24,14 @@ function getAuthStrategies(usersService: UsersService): Map<string, Strategy<Ses
       );
       return { publicId, displayName, role, username, tempPassword };
     }),
-  );
 
-  // TODO Add other strategies, like oAuth for SSO
-
-  return strategies;
+    // TODO Add other strategies, like oAuth for SSO
+  };
 }
 
-export function createAuthenticator(usersService: UsersService): Authenticator<SessionData> {
-  const authenticator = new Authenticator<SessionData>();
+export function createAuthenticator(usersService: UsersService): Authenticator<AuthStrategies> {
   const strategies = getAuthStrategies(usersService);
-  strategies.forEach((strategy, name) => authenticator.use(strategy, name));
+  const authenticator = new Authenticator({ strategies });
 
   return authenticator;
 }

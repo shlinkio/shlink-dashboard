@@ -2,11 +2,12 @@ import { fromPartial } from '@total-typescript/shoehorn';
 import type { SessionStorage } from 'react-router';
 import type { Authenticator } from 'remix-auth';
 import { AuthHelper } from '../../app/auth/auth-helper.server';
+import type { AuthStrategies } from '../../app/auth/auth.server';
 import type { SessionData, ShlinkSessionData } from '../../app/auth/session-context';
 
 describe('AuthHelper', () => {
   const authenticate = vi.fn();
-  const authenticator: Authenticator<SessionData> = fromPartial({ authenticate });
+  const authenticator: Authenticator<AuthStrategies> = fromPartial({ authenticate });
 
   const defaultSessionData = fromPartial<ShlinkSessionData>({
     sessionData: { displayName: 'foo' },

@@ -1,6 +1,7 @@
 import type { Session, SessionStorage } from 'react-router';
 import { redirect } from 'react-router';
 import type { Authenticator } from 'remix-auth';
+import type { AuthStrategies } from './auth.server';
 import { CREDENTIALS_STRATEGY } from './auth.server';
 import type { SessionData, ShlinkSessionData } from './session-context';
 
@@ -9,10 +10,10 @@ import type { SessionData, ShlinkSessionData } from './session-context';
  * operations
  */
 export class AuthHelper {
-  readonly #authenticator: Authenticator<SessionData>;
+  readonly #authenticator: Authenticator<AuthStrategies>;
   readonly #sessionStorage: SessionStorage<ShlinkSessionData>;
 
-  constructor(authenticator: Authenticator<SessionData>, sessionStorage: SessionStorage<ShlinkSessionData>) {
+  constructor(authenticator: Authenticator<AuthStrategies>, sessionStorage: SessionStorage<ShlinkSessionData>) {
     this.#authenticator = authenticator;
     this.#sessionStorage = sessionStorage;
   }
